@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Checklist</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bebas+Neue&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0e0d0c;
+    --surface: #161513;
+    --border: #2a2724;
+    --text: #e8e0d5;
+    --muted: #5a534b;
+    --morning: #e8a830;
+    --day: #3ab5d4;
+    --evening: #a06fd4;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 20px;
+  }
+
+  .container { width: 100%; max-width: 420px; }
+
+  .header { margin-bottom: 32px; }
+
+  .title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 3px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .date {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .progress-wrap { margin-bottom: 32px; }
+
+  .progress-bar {
+    height: 3px;
+    background: #2a2724;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--morning), var(--day), var(--evening));
+    transition: width 0.3s ease;
+  }
+
+  .progress-text {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  .section { margin-bottom: 24px; }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  .s-morning .section-label { color: var(--morning); }
+  .s-day .section-label { color: var(--day); }
+  .s-evening .section-label { color: var(--evening); }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    background: var(--surface);
+    border: 1px solid #2a2724;
+    border-left-width: 3px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    transition: opacity 0.15s, background 0.15s;
+    user-select: none;
+  }
+
+  .s-morning .item { border-left-color: var(--morning); }
+  .s-day .item { border-left-color: var(--day); }
+  .s-evening .item { border-left-color: var(--evening); }
+
+  .item.done {
+    opacity: 0.35;
+  }
+
+  .item.done .item-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--muted);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .s-morning .item.done .checkbox { border-color: var(--morning); background: var(--morning); }
+  .s-day .item.done .checkbox { border-color: var(--day); background: var(--day); }
+  .s-evening .item.done .checkbox { border-color: var(--evening); background: var(--evening); }
+
+  .checkmark { display: none; }
+  .item.done .checkmark { display: block; }
+  .checkmark::after {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 8px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .item-text {
+    font-size: 13px;
+    color: var(--text);
+    transition: color 0.15s;
+    flex: 1;
+  }
+
+  .item-time {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid #2a2724;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { border-color: var(--text); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title">DAILY<br>CHECK</div>
+    <div class="date" id="dateDisplay"></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 0 done</div>
+  </div>
+
+  <div class="section s-morning">
+    <div class="section-label">Morning</div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Wake up</div>
+      <div class="item-time">05:00</div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Train</div>
+      <div class="item-time">05:00</div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Breakfast + supplements</div>
+      <div class="item-time"></div>
+    </div>
+  </div>
+
+  <div class="section s-day">
+    <div class="section-label">Day</div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Study</div>
+      <div class="item-time"></div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Work</div>
+      <div class="item-time"></div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Self-study</div>
+      <div class="item-time"></div>
+    </div>
+  </div>
+
+  <div class="section s-evening">
+    <div class="section-label">Evening</div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Train</div>
+      <div class="item-time">17:00</div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Review + plan tomorrow</div>
+      <div class="item-time"></div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="checkbox"><div class="checkmark"></div></div>
+      <div class="item-text">Sleep on time</div>
+      <div class="item-time"></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">— Reset Day —</button>
+</div>
+
+<script>
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now = new Date();
+  document.getElementById('dateDisplay').textContent =
+    `${days[now.getDay()]} — ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  function toggle(el) {
+    el.classList.toggle('done');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const items = document.querySelectorAll('.item');
+    const done = document.querySelectorAll('.item.done').length;
+    const pct = items.length ? (done / items.length) * 100 : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `${done} / ${items.length} done`;
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.item').forEach(i => i.classList.remove('done'));
+    updateProgress();
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
